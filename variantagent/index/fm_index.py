@@ -1,3 +1,6 @@
+from .bwt import build_bwt, build_c
+from .suffix_array import ALPHABET, SENTINEL, build_suffix_array
+
 def build_occ(bwt, alphabet):
     """
     Build the Occ (occurrence) table for every symbol in alphabet.
@@ -71,3 +74,45 @@ def backward_search(pattern, c, occ, sa_len):
         if lo >= hi:
             return 0, 0
     return lo, hi
+
+def locate(pattern, c, occ, sa):
+    """
+    Locate all occurrences of pattern in the original text using the FM-index.
+
+    Args:
+        pattern (str): Query pattern, without the sentinel.
+        c (dict[str, int]): C array (build_c), built on the same text as occ.
+        occ (dict[str, list[int]]): Occ table (build_occ), built on the same
+            bwt as c.
+        sa (list[int]): Suffix array of the original text, built on the same
+            text as c and occ.
+    """
+    lo, hi = backward_search(pattern, c, occ, len(sa))
+    if lo == hi:
+        return []
+    return sorted(sa[lo:hi])
+
+class FMIndex:
+    """Search index over one reference text."""
+
+    def __init__(self, text):
+        self.sa = build_suffix_array(text)
+        self.bwt = build_bwt(text, self.sa)
+        self.c = build_c(text)
+        self.occ = build_occ(self.bwt, ALPHABET | {SENTINEL})
+
+    def count(self, pattern):
+        """How many times pattern occurs in the text."""
+        lo, hi = backward_search(pattern, self.c, self.occ, len(self.sa))
+        return hi - lo
+
+    def locate(self, pattern):
+        """Every position where pattern starts, in text order."""
+        return locate(pattern, self.c, self.occ, self.sa)
+
+
+if __name__ == "__main__":
+    index = FMIndex("GATTACA")
+    print(index.count("A"))    # 3
+    print(index.locate("A"))   # [1, 4, 6]
+    print(index.locate("CG"))  # []
