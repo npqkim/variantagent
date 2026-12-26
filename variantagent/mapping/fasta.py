@@ -26,4 +26,4 @@ def read_fasta(file_path):
 
 
 if __name__ == "__main__":
-    print(read_fasta("/Users/kimnguyen/variantagent/variantagent/tests/tiny.fasta")) 
+    print(read_fasta("/Users/kimnguyen/variantagent/variantagent/tests/tiny.fasta"))
