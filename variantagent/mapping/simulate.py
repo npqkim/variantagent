@@ -26,5 +26,5 @@ def cut_reads(mutated_gene, read_length=READ_LENGTH, step_size=STEP_SIZE):
     return reads
 
 if __name__ == "__main__":
-    print(mutate("GATTACA", [1, 4]))
+    print(mutate("GATTACA", [1, 3]))
     print(cut_reads("GATTACA", 4, 2))
